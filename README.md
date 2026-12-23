@@ -35,6 +35,8 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 | "Claudio" | The same, but only with sensitivity on Easy |
 | "Back to Claude", "go back to the assistant", "volta para o assistente" | Returns to your chat from any other one |
 
+During a call, "Hey Claudio" is ignored, so ordinary talk can't pull you out of it. The "back to Claude" phrases still work.
+
 ## Settings
 
 Right-click the green icon:

@@ -31,6 +31,6 @@ static partial class HeyClaudio
         foreach (string c in ClaudioSounds) x.Append("<item><token sapi:pron=\"" + c + "\">claudio</token></item>");
         foreach (string s in new[] { "AX S I SH T EH N T", "AX S I S T EH N T", "AX S I SH T EH N T I" }) x.Append("<item><token sapi:pron=\"" + s + "\">assistente</token></item>");
         x.Append("</one-of></rule></grammar>");
-        return new Grammar(new MemoryStream(Encoding.UTF8.GetBytes(x.ToString()))) { Name = "wake" };
+        return new Grammar(new MemoryStream(Encoding.UTF8.GetBytes(x.ToString()))) { Name = "back" };
     }
 }

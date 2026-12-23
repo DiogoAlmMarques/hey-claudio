@@ -38,6 +38,7 @@ static partial class HeyClaudio
         if (args.Length > 0 && args[0] == "--test") return SelfTest(); if (args.Length > 2 && args[0] == "--record") return RecordTo(int.Parse(args[1]), args[2]); if (args.Length > 1 && args[0] == "--score") return Score(args[1]);
         if (args.Length > 0 && args[0] == "--call") { Topic to = args.Length > 1 ? FindTopic(args[1]) : null; if (args.Length > 1 && to == null) { Log("Unknown topic: " + args[1]); return 1; } string r = StartCall(to); Log(r); return r.StartsWith("OK") ? 0 : 1; }
 
+        if (args.Length > 0 && args[0] == "--status") { bool on = CallActive(); Thread.Sleep(1500); on = on || CallActive(); Log(on ? "Status: in a call" : "Status: no call"); return on ? 0 : 1; }
         if (args.Length > 1 && args[0] == "--live") { MicStream.FakeFile = args[1]; BuildTray(); StartListening(); Application.Run(); return 0; }
         bool first;
         using (var mutex = new Mutex(true, "HeyClaudio.SingleInstance", out first))
@@ -93,14 +94,15 @@ static partial class HeyClaudio
 
     static void OnSpeech(object s, SpeechRecognizedEventArgs e)
     {
-        if (paused || !(e.Result.Grammar.Name == "wake" || (level == 2 && e.Result.Grammar.Name == "name"))) { if (!paused) Log("Heard " + (e.Result.Grammar.Name == "name" ? "Claudio without hey " : "a different phrase ") + e.Result.Confidence.ToString("0.00")); return; }
+        bool back = e.Result.Grammar.Name == "back";
+        if (paused || !(back || e.Result.Grammar.Name == "wake" || (level == 2 && e.Result.Grammar.Name == "name"))) { if (!paused) Log("Heard " + (e.Result.Grammar.Name == "name" ? "Claudio without hey " : "a different phrase ") + e.Result.Confidence.ToString("0.00")); return; }
         bool ok = e.Result.Confidence >= LevelValues[level];
         // Only near-matches of the wake phrase are logged, never other speech.
         Log("Wake phrase score " + e.Result.Confidence.ToString("0.00") + (ok ? " -> accepted" : " -> too low, ignored"));
-        if (ok && (DateTime.Now - lastCall).TotalSeconds > 15) Trigger();
+        if (ok && (DateTime.Now - lastCall).TotalSeconds > 15) Trigger(!back);
     }
 
-    static void Trigger()
+    static void Trigger(bool onlyIfNoCall = false)
     {
         if (MicStream.FakeFile != null) { Log("(live test: would start the call)"); return; }
         if (Interlocked.Exchange(ref busy, 1) == 1) return;
@@ -109,7 +111,17 @@ static partial class HeyClaudio
         var t = new Thread(delegate()
         {
             string r;
-            try { r = StartCall(null); } catch (Exception ex) { r = "Failed: " + ex.Message; }
+            try
+            {
+                if (onlyIfNoCall && CallActive())
+                {
+                    Log("Already in a call, so staying in that chat");
+                    lastCall = DateTime.MinValue;
+                    busy = 0;
+                    return;
+                }
+                r = StartCall(null);
+            } catch (Exception ex) { r = "Failed: " + ex.Message; }
             Log(r);
             if (!r.StartsWith("OK")) { lastCall = DateTime.MinValue; Tip(r); }
             busy = 0;
@@ -152,6 +164,27 @@ static partial class HeyClaudio
             }
         }
         return "Couldn't find the voice button. Claude may still be answering, or a call may already be on.";
+    }
+
+    // During a call, Claude shows a microphone button. Talk that merely sounds like the wake phrase must not end it.
+    static bool CallActive()
+    {
+        foreach (Process p in Process.GetProcessesByName("claude"))
+        {
+            try
+            {
+                if (p.MainWindowHandle == IntPtr.Zero) continue;
+                if (AutomationElement.FromHandle(p.MainWindowHandle).FindFirst(TreeScope.Descendants, new AndCondition(
+                    new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button),
+                    new OrCondition(
+                        new PropertyCondition(AutomationElement.NameProperty, "Turn off microphone"),
+                        new PropertyCondition(AutomationElement.NameProperty, "Turn on microphone")))) != null) return true;
+            }
+            catch (ElementNotAvailableException) { }
+            catch (InvalidOperationException) { }
+            finally { p.Dispose(); }
+        }
+        return false;
     }
 
     // Never press the button in some other chat: the page address must be ours.

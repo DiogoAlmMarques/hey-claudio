@@ -16,15 +16,16 @@ It is a small app that sits next to the clock and waits for that phrase. When it
 
 ## Set it up
 
-1. **Download** this project (green **Code** button, then **Download ZIP**) and unzip it.
+1. **Download** the HeyClaudio zip from the [latest release](https://github.com/DiogoAlmMarques/hey-claudio/releases/latest) and unzip it.
 2. **Pick the chat it should open.** Open that chat on claude.ai and copy the last part of its address, after `/chat/`. Paste it into a new file called `chat.txt` in the project folder.
-3. **Build it.** Open PowerShell in the folder and run:
-   ```
-   powershell -ExecutionPolicy Bypass -File build.ps1
-   ```
-   There is nothing to install. It uses the compiler that is already in Windows.
-4. **Run** `HeyClaudio.exe`. A green icon appears next to the clock.
-5. Say "Hey Claudio".
+3. **Run** `HeyClaudio.exe`. A green icon appears next to the clock. Windows may warn that it doesn't recognize the app, because it isn't signed.
+4. Say "Hey Claudio".
+
+**Prefer to build it yourself?** Download the code instead (green **Code** button, then **Download ZIP**), open PowerShell in the folder and run this. It uses the compiler that is already in Windows, so there is nothing to install.
+
+```
+powershell -ExecutionPolicy Bypass -File build.ps1
+```
 
 ## What you can say
 

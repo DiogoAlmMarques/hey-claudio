@@ -1,5 +1,7 @@
 # Hey Claudio
 
+![You say Hey Claudio, the green icon by the clock hears it, and your chat opens with the call started](docs/how-it-works.png)
+
 Say **"Hey Claudio"** to your Windows PC and it starts a voice call with Claude. No clicking.
 
 It is a small app that sits next to the clock and waits for that phrase. When it hears it, it opens your chosen chat in the Claude desktop app and presses the voice button for you.
@@ -72,6 +74,10 @@ HeyClaudio.exe --call Name
 | `Mic.cs` | Listens to the microphone and skips silence |
 | `Wake.cs` | The phrases and how they are pronounced |
 | `Topics.cs` | The list of other chats |
+
+## Author
+
+Made by **Diogo Marques**: [github.com/DiogoAlmMarques](https://github.com/DiogoAlmMarques)
 
 ## License
 

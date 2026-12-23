@@ -1,0 +1,10 @@
+# Only source is tracked: recordings, logs, settings and the chat ID stay on this PC
+*
+!.gitignore
+!README.md
+!HeyClaudio.cs
+!Mic.cs
+!Wake.cs
+!build.ps1
+!Topics.cs
+!LICENSE
